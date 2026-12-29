@@ -72,10 +72,10 @@ canvas{background:#000;border-radius:16px;width:100%;max-width:340px;touch-actio
 <button class="m2" onclick="play('stick')"><span>🥋</span>Stickman Boss 3D</button>
 <button class="m4" onclick="play('tttnet')"><span>🌐</span>Tre i rad online</button>
 <button class="m1" onclick="play('c4net')"><span>🔴</span>Fyra i rad online</button>
-<button class="m2" onclick="play('memmp')"><span>🧠</span>Memory ihop</button>
-<button class="m3" onclick="play('guessmp')"><span>🔢</span>Gissa talet ihop</button>
-<button class="m5" onclick="play('rpsmp')"><span>✊</span>Sten sax påse ihop</button>
-<button class="m1" onclick="play('hangmp')"><span>🪢</span>Hänga gubben ihop</button>
+<button class="m2" onclick="play('memmp')"><span>🧠</span>Memory online</button>
+<button class="m3" onclick="play('guessmp')"><span>🔢</span>Gissa talet online</button>
+<button class="m5" onclick="play('rpsmp')"><span>✊</span>Sten sax påse online</button>
+<button class="m1" onclick="play('hangmp')"><span>🪢</span>Hänga gubbe online</button>
 <button class="m6" onclick="play('football')"><span>⚽</span>Fotboll 3D</button>
 <button class="m3" onclick="play('party')"><span>👥</span>Tryckrace</button>
 <button class="m1" data-p="di" onclick="play('shoot')"><span>👾</span>Rymdskytten</button>
@@ -277,10 +277,10 @@ const pr=new Peer();window.NET=pr;pr.on('error',er=>{$('ln').textContent=er.type
 pr.on('open',()=>{const c=pr.connect(prefix+rc);c.on('open',()=>ready(c,false))})}}
 function credit(k){localStorage[k+'W']=(+localStorage[k+'W']||0)+1;best(k,+localStorage[k+'W'])}
 const G={
-memmp(){$('title').textContent='Memory tillsammans';multi('mm-',MEM)},
-guessmp(){$('title').textContent='Gissa talet tillsammans';multi('gt-',GUESS)},
-rpsmp(){$('title').textContent='Sten sax påse tillsammans';multi('rp-',RPS)},
-hangmp(){$('title').textContent='Hänga gubben tillsammans';multi('hg-',HANG)},
+memmp(){$('title').textContent='Memory online';multi('mm-',MEM)},
+guessmp(){$('title').textContent='Gissa talet online';multi('gt-',GUESS)},
+rpsmp(){$('title').textContent='Sten sax påse online';multi('rp-',RPS)},
+hangmp(){$('title').textContent='Hänga gubbe online';multi('hg-',HANG)},
 tttnet(){$('title').textContent='Tre i rad online';lobby2('ttt-',(net,box)=>{
 let B=Array(9).fill(''),turn=0,win=-1,line=null,starter=0,sc=[0,0,0],cr=false;const sym=['X','O'],my=net.host?0:1,col=['#ff6b6b','#4cc9f0'];
 const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -682,7 +682,7 @@ function click(i){if(over||B[i])return;B[i]='X';
 if(win(B,'X')){over=true;msg('🎉 Du vann!')}else if(full()){over=true;msg('Oavgjort')}
 else{comp();if(win(B,'O')){over=true;msg('Datorn vann')}else if(full()){over=true;msg('Oavgjort')}}draw()}
 $('nw').onclick=()=>{B=Array(9).fill('');over=false;msg('Din tur (X)');draw()};draw()},
-rps(){$('title').textContent='Sten, sax, påse';let w=0,l=0,d=0;const o=['✊','✌️','✋'];
+rps(){$('title').textContent='Sten, sax, påse';setTimeout(()=>{const s=$('stage');if(s&&!$('rpsonl')){const b=document.createElement('button');b.id='rpsonl';b.className='sec';b.textContent='🌐 Spela med andra i ett rum';b.onclick=()=>play('rpsmp');s.appendChild(b)}},0);let w=0,l=0,d=0;const o=['✊','✌️','✋'];
 $('stage').innerHTML='<p><span class=stat>Vinster: <b id=w>0</b></span><span class=stat>Förluster: <b id=l>0</b></span><span class=stat>Lika: <b id=d>0</b></span></p><div id=rr style="font-size:46px;min-height:130px;margin:16px 0">Välj!</div><div class=menu style="grid-template-columns:repeat(3,1fr)"><button class=m1 data-i=0><span>✊</span>Sten</button><button class=m2 data-i=1><span>✌️</span>Sax</button><button class=m3 data-i=2><span>✋</span>Påse</button></div>';
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=Math.floor(Math.random()*3);let t;
 if(i==c){d++;t='Lika!'}else if((i+1)%3==c){w++;t='Du vann! 🎉'}else{l++;t='Datorn vann'}
