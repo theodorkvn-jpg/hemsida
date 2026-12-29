@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Varvsync</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -35,15 +38,26 @@ canvas{background:#000;border-radius:16px;width:100%;max-width:340px;touch-actio
 #rx{height:50vh;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-top:10px;padding:10px}
 #b2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#000;padding:8px;border-radius:16px;max-width:360px;margin:10px auto;touch-action:none}
 .c2{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;background:rgba(255,255,255,.12);color:#fff}
-.how{text-align:left;background:#000;border:1px solid #2c2c2c;border-radius:16px;padding:14px 18px;margin-top:16px;font-size:16px;line-height:1.5}.how ol{margin:8px 0 0;padding-left:22px}.hbox{background:#000;border:1px solid #444;border-radius:12px;padding:10px 12px;font-size:16px;text-align:left;margin-top:10px;line-height:1.4}#app:fullscreen,#app:-webkit-full-screen,#app.pfs{max-width:none;width:100%;height:100%;overflow:auto;background:#000;padding:8px}
-#app.pfs{position:fixed;top:0;left:0;z-index:99}
-#app:fullscreen canvas,#app:-webkit-full-screen canvas,#app.pfs canvas{max-height:62vh;width:auto!important;max-width:100%!important;display:block;margin:0 auto}
+.how{text-align:left;background:#000;border:1px solid #2c2c2c;border-radius:16px;padding:14px 18px;margin-top:16px;font-size:16px;line-height:1.5}.how ol{margin:8px 0 0;padding-left:22px}.hbox{background:#000;border:1px solid #444;border-radius:12px;padding:10px 12px;font-size:16px;text-align:left;margin-top:10px;line-height:1.4}.wide .box{max-width:960px}
+#fsx{display:none;position:fixed;top:8px;right:8px;z-index:30;width:auto!important;padding:8px 14px}
+#app.pfs{position:fixed;top:0;left:0;z-index:99;width:100%;height:100%;overflow:auto;background:#000}
+#app.fsx{max-width:none!important;margin:0!important;padding:0!important;background:#000;overflow:auto}
+#app.fsx .card0{padding:0;border:0;border-radius:0;box-shadow:none}
+#app.fsx #fsx{display:block}
+#app.fsx .top,#app.fsx .how,#app.fsx #tbl,#app.fsx .hint{display:none}
+#app.fsx .cw{position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none!important;margin:0!important;z-index:1}
+#app.fsx .cw canvas#fc{width:100%!important;height:100%!important;border-radius:0!important}
+#app.fsx canvas.c3{position:fixed;left:0;top:0;width:100vw!important;height:100vh!important;max-width:none!important;border-radius:0!important;z-index:1}
+#app.fsx canvas:not(.c3):not(#fc):not(#rd){max-height:78vh;width:auto!important;max-width:100%!important;display:block;margin:0 auto}
+#app.fsx .ovl{position:fixed;top:6px;left:0;right:0;padding:0 64px 0 12px;z-index:5;pointer-events:none;text-shadow:0 0 6px #000}
+#app.fsx .ovb{position:fixed;bottom:8px;left:8px;right:8px;z-index:5}
+#app.fsx #rd{top:52px!important}
 </style></head><body>
 <div id="gate" class="box" style="margin-top:8vh"><div class="card0"><div class="logo">🎮</div><h1>Varvsync</h1><p>Skriv in koden för att komma in</p>
 <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
-<p id="hello" style="color:#80ed99;min-height:1.2em"></p><button onclick="check()">Kom in</button><div id="err"></div><p style="margin:16px 0 6px;color:#aaa">eller</p><div id="gbtn" style="display:flex;justify-content:center"></div></div></div>
+<p id="hello" style="color:#80ed99;min-height:1.2em"></p><button onclick="check()">Kom in</button><div id="err"></div></div></div>
 
-<div id="plat" class="box" style="margin-top:8vh"><div class="card0"><div class="logo">🎮</div><h1>Varvsync</h1><p>Vilken enhet spelar du på?</p><div class="menu" style="grid-template-columns:1fr 1fr"><button class="m2" onclick="pick('d')"><span>💻</span>Dator</button><button class="m4" onclick="pick('m')"><span>📱</span>Mobil</button></div></div></div>
+<div id="plat" class="box" style="margin-top:8vh"><div class="card0"><div class="logo">🎮</div><h1>Varvsync</h1><p>Vilken enhet spelar du på?</p><div class="menu" style="grid-template-columns:repeat(3,1fr)"><button class="m2" onclick="pick('d')"><span>💻</span>Dator</button><button class="m4" onclick="pick('m')"><span>📱</span>Mobil</button><button class="m3" onclick="pick('i')"><span>📲</span>iPad</button></div></div></div>
 <div id="hub" class="box"><div class="card0"><div class="logo">🎮</div><h1>Varvsync</h1><p>Välj ett spel och ha kul!</p><input id="pn" maxlength="12" placeholder="Ditt namn" style="letter-spacing:0;margin-bottom:6px" oninput="localStorage.pname=this.value.trim()" onchange="saveName()"><div class="menu">
 <button class="m2" onclick="play('mem')"><span>🧠</span>Memory</button>
 <button class="m3" onclick="play('rx')"><span>⚡</span>Reaktionstest</button>
@@ -56,44 +70,44 @@ canvas{background:#000;border-radius:16px;width:100%;max-width:340px;touch-actio
 <button class="m5" onclick="play('hang')"><span>🔤</span>Hänga gubben</button>
 <button class="m6" onclick="play('c4')"><span>🔴</span>Fyra i rad</button>
 <button class="m2" onclick="play('stick')"><span>🥋</span>Stickman Boss 3D</button>
+<button class="m4" onclick="play('tttnet')"><span>🌐</span>Tre i rad online</button>
+<button class="m1" onclick="play('c4net')"><span>🔴</span>Fyra i rad online</button>
 <button class="m6" onclick="play('football')"><span>⚽</span>Fotboll 3D</button>
 <button class="m3" onclick="play('party')"><span>👥</span>Tryckrace</button>
-<button class="m1" data-p="d" onclick="play('shoot')"><span>👾</span>Rymdskytten</button>
+<button class="m1" data-p="di" onclick="play('shoot')"><span>👾</span>Rymdskytten</button>
 <button class="m4" onclick="play('svav')"><span>🛸</span>Raketen</button>
-<button class="m5" data-p="m" onclick="play('blocks')"><span>🧱</span>Blockregn</button>
+<button class="m5" data-p="mi" onclick="play('blocks')"><span>🧱</span>Blockregn</button>
 <button class="m3" onclick="play('hs')"><span>🏆</span>Topplista</button></div>
 <button class="sec" onclick="chooser()">Byt enhet</button><button class="sec" onclick="logout()">Logga ut</button></div></div>
 
-<div id="app" class="box"><div class="card0"><div class="top"><button class="sec" onclick="home()">← Meny</button><h2 id="title"></h2><button class="sec" id="fsb" onclick="fs()" style="width:auto">⛶ Helskärm</button></div><div id="stage"></div></div></div>
+<div id="app" class="box"><div class="card0"><div class="top"><button class="sec" onclick="home()">← Meny</button><h2 id="title"></h2><button class="sec" id="fsb" onclick="fs()" style="width:auto">⛶ Helskärm</button></div><div id="stage"></div><button class="sec" id="fsx" onclick="fs()">✕</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const CODE="2023";
-const GCID="";
-function enter(){sessionStorage.ok=1;logged=true;chooser()}
-function gcb(r){try{const b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-if(!localStorage.pname)localStorage.pname=(j.given_name||j.name||'Spelare').slice(0,12);sessionStorage.google=1;enter()}catch(e){$('err').textContent='Google-inloggningen misslyckades'}}
-function gInit(){if(!GCID){$('gbtn').innerHTML='<button class="sec" style="max-width:300px" onclick="alert(\'Google-inloggning är inte aktiverad än. Lägg in ditt Google Klient-ID i filen på raden const GCID=&quot;&quot;;\')">Logga in med Google</button>';return}
-const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:GCID,callback:gcb});google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'})};document.head.appendChild(s)}
 const $=id=>document.getElementById(id);
 let timers=[],keyh=null;
-function clr(){if(window.CLEAN){try{window.CLEAN()}catch(e){}window.CLEAN=null}if(window.NET){try{window.NET.destroy()}catch(e){}window.NET=null}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];if(keyh){document.removeEventListener('keydown',keyh,true);keyh=null}}
+function clr(){window.RESIZE=null;if(window.CLEAN){try{window.CLEAN()}catch(e){}window.CLEAN=null}if(window.NET){try{window.NET.destroy()}catch(e){}window.NET=null}timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];if(keyh){document.removeEventListener('keydown',keyh,true);keyh=null}}
 function check(){if($('code').value===CODE){sessionStorage.ok=1;logged=true;chooser()}else $('err').textContent='Fel kod, försök igen'}
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
 function saveName(){const e=$('pn'),v=((e&&e.value)||'').trim().slice(0,12);if(v)localStorage.pname=v}
 function showHello(){$('hello').textContent=localStorage.pname?'Välkommen tillbaka, '+localStorage.pname+'!':''}
 function logout(){saveName();sessionStorage.clear();location.reload()}
 let logged=false,needOut=false;
+function syncFs(){const a=$('app'),d=document,on=!!(d.fullscreenElement||d.webkitFullscreenElement)||a.classList.contains('pfs');a.classList.toggle('fsx',on);setTimeout(()=>{if(window.RESIZE)window.RESIZE()},60)}
+['fullscreenchange','webkitfullscreenchange','resize','orientationchange'].forEach(e=>(e=='resize'||e=='orientationchange'?window:document).addEventListener(e,syncFs));
 function fs(){const a=$('app'),d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
-if(a.classList.contains('pfs')){a.classList.remove('pfs');return}const rq=a.requestFullscreen||a.webkitRequestFullscreen;if(rq){const r=rq.call(a);if(r&&r.catch)r.catch(()=>a.classList.add('pfs'))}else a.classList.add('pfs')}
-function leaveFs(){const d=document;$('app').classList.remove('pfs');if((d.fullscreenElement||d.webkitFullscreenElement)&&(d.exitFullscreen||d.webkitExitFullscreen))(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
-function chooser(){leaveFs();sessionStorage.removeItem('plat');logged=true;clr();$('gate').style.display='none';$('app').style.display='none';$('hub').style.display='none';$('plat').style.display='block';scrollTo(0,0)}
-function pick(q){sessionStorage.plat=q;home()}
-function home(){leaveFs();if(!sessionStorage.plat)return chooser();logged=true;clr();$('pn').value=localStorage.pname||'';$('gate').style.display='none';$('plat').style.display='none';$('app').style.display='none';
-document.querySelectorAll('#hub .menu button[data-p]').forEach(b=>b.style.display=b.dataset.p==sessionStorage.plat?'flex':'none');$('hub').style.display='block';scrollTo(0,0)}
+if(a.classList.contains('pfs')){a.classList.remove('pfs');syncFs();return}const rq=a.requestFullscreen||a.webkitRequestFullscreen;
+if(rq){try{const r=rq.call(a);if(r&&r.then)r.then(()=>{if(TOUCH()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{a.classList.add('pfs');syncFs()})}catch(e){a.classList.add('pfs');syncFs()}}else{a.classList.add('pfs');syncFs()}}
+function leaveFs(){const d=document;$('app').classList.remove('pfs');if((d.fullscreenElement||d.webkitFullscreenElement)&&(d.exitFullscreen||d.webkitExitFullscreen))(d.exitFullscreen||d.webkitExitFullscreen).call(d);syncFs()}
+function chooser(){leaveFs();document.body.classList.remove('wide');sessionStorage.removeItem('plat');logged=true;clr();$('gate').style.display='none';$('app').style.display='none';$('hub').style.display='none';$('plat').style.display='block';scrollTo(0,0)}
+function pick(q){sessionStorage.plat=q;document.body.classList.toggle('wide',q!='m');home()}
+const TOUCH=()=>sessionStorage.plat=='m'||sessionStorage.plat=='i';
+function home(){leaveFs();document.body.classList.toggle('wide',sessionStorage.plat&&sessionStorage.plat!='m');if(!sessionStorage.plat)return chooser();logged=true;clr();$('pn').value=localStorage.pname||'';$('gate').style.display='none';$('plat').style.display='none';$('app').style.display='none';
+document.querySelectorAll('#hub .menu button[data-p]').forEach(b=>b.style.display=b.dataset.p.includes(sessionStorage.plat)?'flex':'none');$('hub').style.display='block';scrollTo(0,0)}
 function play(g){clr();$('hub').style.display='none';$('app').style.display='block';$('stage').innerHTML='';scrollTo(0,0);G[g]();const hw=document.createElement('div');hw.className='how';hw.innerHTML='<b>📖 Så spelar du</b><ol>'+HOW[g].map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('stage').appendChild(hw)}
-const HSN={stick:['🥋 Stickman Boss 3D','nivåer',1],fb:['⚽ Fotboll 3D','vinster',1],shoot:['👾 Rymdskytten','p',1],svav:['🛸 Raketen','p',1],blocks:['🧱 Blockregn','p',1],mem:['🧠 Memory','drag',0],rx:['⚡ Reaktionstest','ms',0],guess:['🔢 Gissa talet','gissningar',0],snake:['🐍 Orm','p',1],g2048:['🧩 2048','p',1],math0:['➕ Matte Level 1','/10',1],math1:['➕ Matte Level 2','/10',1],math2:['➕ Matte Level 3','/10',1]};
+const HSN={tttnet:['🌐 Tre i rad online','vinster',1],c4net:['🌐 Fyra i rad online','vinster',1],stick:['🥋 Stickman Boss 3D','nivåer',1],fb:['⚽ Fotboll 3D','vinster',1],shoot:['👾 Rymdskytten','p',1],svav:['🛸 Raketen','p',1],blocks:['🧱 Blockregn','p',1],mem:['🧠 Memory','drag',0],rx:['⚡ Reaktionstest','ms',0],guess:['🔢 Gissa talet','gissningar',0],snake:['🐍 Orm','p',1],g2048:['🧩 2048','p',1],math0:['➕ Matte Level 1','/10',1],math1:['➕ Matte Level 2','/10',1],math2:['➕ Matte Level 3','/10',1]};
 function addHS(k,v,hi){if(!(v>0)||!HSN[k])return;const n=(localStorage.pname||'Spelare').trim()||'Spelare';let a=JSON.parse(localStorage['hs_'+k]||'[]');const e=a.find(x=>x.n===n);
 if(!e)a.push({n,v});else if(hi?v>e.v:v<e.v)e.v=v;a.sort((p,q)=>hi?q.v-p.v:p.v-q.v);localStorage['hs_'+k]=JSON.stringify(a.slice(0,10))}
 function best(k,v,hi=true){addHS(k,v,hi);const o=+localStorage[k]||0;if(!localStorage[k]||(hi?v>o:v<o)){localStorage[k]=v}return localStorage[k]}
@@ -105,10 +119,12 @@ function dpad(cb){const w=document.createElement('div');w.className='dp';
 [['',0,0],['⬆️',0,-1],['',0,0],['⬅️',-1,0],['⬇️',0,1],['➡️',1,0]].forEach(([t,a,b])=>{if(!t){w.appendChild(document.createElement('span'));return}
 const k=document.createElement('button');k.textContent=t;k.addEventListener('pointerdown',e=>{e.preventDefault();cb(a,b)});w.appendChild(k)});return w}
 const HOW={
-stick:['Tryck på Kämpa för att möta en fiende. Du låser alltid blicken mot fienden.','Dator: WASD eller piltangenter för att gå och kringgå fienden, mellanslag eller J för att slå och K för att hoppa. Mobil: dra med fingret på planen och använd knapparna Slå och Hoppa.','Hoppa över fiendens slag. Slaget träffar inte om du är i luften.','Du får mynt för varje seger. Köp bättre svärd i butiken för mer skada.','På nivå 10, 20, 30 och så vidare upp till 100 väntar en boss med mer hälsa och hårdare slag.'],
-football:['Tryck på Spela själv för att spela 3 mot 3 mot datorn, du och en lagkamrat plus målvakt mot två datorspelare och en målvakt. Eller skapa ett rum och låt kompisar ansluta med rumskoden. Båda lagen har alltid en målvakt.','Kameran sitter bakom din spelare och du attackerar alltid framåt. Tryck på Kamera för att växla till en högre överblick. Radarn uppe till höger visar alla spelare och bollen.','Dator: W eller uppil går framåt, A och D går åt sidorna, S går bakåt och mellanslag skjuter. Spelarna går långsamt som standard. Håll in Shift tillsammans med W (eller någon annan riktning) för att springa. Mobil: dra med fingret och håll in knappen Spring för att springa, och tryck på Skjut för att skjuta.','Lagen är blå och röda. Först till 5 mål vinner.','Under planen ser du mål per spelare och matchvinster. Dina vinster hamnar i Topplistan.'],
+tttnet:['En av er trycker på Skapa rum och får en rumskod med 4 bokstäver.','Din kompis skriver in koden och trycker på Gå med. Det fungerar mellan dator, mobil och iPad.','Den som skapade rummet är X och börjar. Tryck på en ruta när det är din tur.','Först med tre i rad, vågrätt, lodrätt eller diagonalt, vinner.','Värden trycker på Spela igen för en ny omgång, och ni turas om att börja.'],
+c4net:['En av er trycker på Skapa rum och får en rumskod med 4 bokstäver.','Din kompis skriver in koden och trycker på Gå med. Det fungerar mellan dator, mobil och iPad.','Tryck på en kolumn när det är din tur. Brickan faller ner till lägsta lediga plats.','Först med fyra i rad, vågrätt, lodrätt eller diagonalt, vinner.','Värden trycker på Spela igen för en ny omgång, och ni turas om att börja.'],
+stick:['Tryck på Kämpa för att möta en fiende. Du låser alltid blicken mot fienden.','Dator: WASD eller piltangenter för att gå och kringgå fienden, mellanslag eller J för att slå och K för att hoppa. Mobil och iPad: dra med fingret för att gå. Du slår automatiskt när du är nära fienden, och ett snabbt tryck på planen hoppar.','Hoppa över fiendens slag. Slaget träffar inte om du är i luften.','Du får mynt för varje seger. Köp bättre svärd i butiken för mer skada.','På nivå 10, 20, 30 och så vidare upp till 100 väntar en boss med mer hälsa och hårdare slag.'],
+football:['Tryck på Spela själv för att spela 3 mot 3 mot datorn, du och en lagkamrat plus målvakt mot två datorspelare och en målvakt. Eller skapa ett rum och låt kompisar ansluta med rumskoden. Båda lagen har alltid en målvakt.','Kameran sitter bakom din spelare och du attackerar alltid framåt. Tryck på Kamera för att växla till en högre överblick. Radarn uppe till höger visar alla spelare och bollen.','Dator: W eller uppil går framåt, A och D går åt sidorna, S går bakåt och mellanslag skjuter. Spelarna går långsamt som standard. Håll in Shift tillsammans med W (eller någon annan riktning) för att springa. Mobil och iPad: bara dra med fingret. Dra en liten bit för att gå och dra långt för att springa. Springer du in i bollen skjuter du den automatiskt.','Lagen är blå och röda. Först till 5 mål vinner.','Under planen ser du mål per spelare och matchvinster. Dina vinster hamnar i Topplistan.'],
 party:['Välj hur många som spelar, 2 till 4, och sätt er runt samma skärm eller tangentbord.','Tryck på Starta och vänta på nedräkningen.','Tryck så snabbt du kan i din ruta. På dator används Q, P, Z och M för spelare 1 till 4.','Den som först kommer till 30 tryck vinner.'],
-shoot:['Tryck på Starta.','Flytta rymdskeppet med musen eller med piltangenterna eller A och D.','Skjut med musklick eller mellanslag.','Skjut de röda fienderna innan de når botten. Varje träff ger 1 poäng.','Du förlorar ett liv när en fiende når botten eller krockar med dig. Du har 3 liv.'],
+shoot:['Tryck på Starta.','Flytta rymdskeppet med musen eller med piltangenterna eller A och D.','Skjut med musklick eller mellanslag. På mobil och iPad flyttar du skeppet genom att dra med fingret, och det skjuter automatiskt.','Skjut de röda fienderna innan de når botten. Varje träff ger 1 poäng.','Du förlorar ett liv när en fiende når botten eller krockar med dig. Du har 3 liv.'],
 svav:['Tryck på Starta.','Tryck på spelplanen, på knappen Flyg eller på mellanslag för att flyga uppåt.','Släpper du flyger du nedåt av sig själv.','Flyg genom hålet mellan de lila pelarna. Varje pelare ger 1 poäng.','Krocka du med en pelare, taket eller marken är spelet slut.'],
 blocks:['Tryck på Starta. Block faller ner uppifrån.','Flytta med ◀️ ▶️ eller piltangenterna.','Vrid blocket med 🔄 eller pil upp. Mellanslag släpper ner det direkt.','Fyll en hel rad så försvinner den och du får poäng.','Fallet går snabbare var tionde rad. Spelet är slut när blocken når toppen.'],
 hs:['Skriv ditt namn i menyn.','Dina bästa resultat sparas automatiskt när du spelar.','Här ser du de fem bästa i varje spel.','Listan sparas på den här enheten och delas inte med andra enheter.'],
@@ -148,7 +164,49 @@ const bl=new THREE.Mesh(new THREE.BoxGeometry(.09,1.05*r,.03),m);bl.position.y=-
 const gd=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.09),new THREE.MeshPhongMaterial({color:0x3a2a10}));gd.position.y=-.7;g.add(gd);h.armR.add(g)}
 function nameSprite(t,col){const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.font='bold 34px sans-serif';q.textAlign='center';q.lineWidth=6;q.strokeStyle='#000';q.strokeText(t,128,44);q.fillStyle=col||'#fff';q.fillText(t,128,44);
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(1.6,.4,1);return s}
+function lobby2(prefix,start){const box=$('stage');box.innerHTML='<div id=lb><button id=mk>Skapa rum</button><p style="color:#aaa">eller skriv in en rumskod från en kompis</p><input id=rc placeholder="Rumskod" maxlength=4 style="text-transform:uppercase;text-align:center"><button id=jn class=sec>Gå med</button><p id=ln style="color:#ffd23f"></p></div><div id=gm2 style="display:none"></div>';
+const me=(localStorage.pname||'Spelare').slice(0,12);let handler=()=>{},joined=false;
+if(!window.Peer){$('ln').textContent='Nätverksbiblioteket kunde inte laddas. Kontrollera internetanslutningen och ladda om sidan.'}
+function ready(c,host){if(joined&&!host)return;joined=true;$('lb').style.display='none';$('gm2').style.display='block';const net={host,me,other:'Kompis',send:m=>{if(c.open)c.send(m)},on:f=>{handler=f},closed:null};
+c.on('data',d=>{if(d.t=='hi')net.other=String(d.n||'Kompis').slice(0,12);handler(d)});c.on('close',()=>{if(net.closed)net.closed()});c.send({t:'hi',n:me});start(net,$('gm2'))}
+$('mk').onclick=()=>{if(!window.Peer)return;const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');const mkp=()=>{const pr=new Peer(prefix+code);window.NET=pr;
+pr.on('error',er=>{$('ln').textContent=er.type=='unavailable-id'?'Försök igen':'Nätverksfel: '+er.type});
+pr.on('open',()=>{$('ln').innerHTML='Rumskod: <b style="font-size:1.6em;letter-spacing:4px">'+code+'</b><br>Väntar på att en kompis ska gå med...'});
+pr.on('connection',c=>{if(joined){c.close();return}joined=true;const go=()=>{joined=false;ready(c,true)};if(c.open)go();else c.on('open',go)})};mkp()};
+$('jn').onclick=()=>{if(!window.Peer)return;const rc=$('rc').value.trim().toUpperCase();if(rc.length!=4){$('ln').textContent='Skriv en rumskod på 4 bokstäver';return}$('ln').textContent='Ansluter...';
+const pr=new Peer();window.NET=pr;pr.on('error',er=>{$('ln').textContent=er.type=='peer-unavailable'?'Hittade inget rum med den koden':'Nätverksfel: '+er.type});
+pr.on('open',()=>{const c=pr.connect(prefix+rc);c.on('open',()=>ready(c,false))})}}
+function credit(k){localStorage[k+'W']=(+localStorage[k+'W']||0)+1;best(k,+localStorage[k+'W'])}
 const G={
+tttnet(){$('title').textContent='Tre i rad online';lobby2('ttt-',(net,box)=>{
+let B=Array(9).fill(''),turn=0,win=-1,line=null,starter=0,sc=[0,0,0],cr=false;const sym=['X','O'],my=net.host?0:1,col=['#ff6b6b','#4cc9f0'];
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function chk(){for(const l of L){const a=B[l[0]];if(a&&a==B[l[1]]&&a==B[l[2]])return{w:sym.indexOf(a),l}}return B.every(x=>x)?{w:2,l:null}:null}
+function apply(i,p){if(win!=-1||B[i]||p!=turn)return false;B[i]=sym[p];const r=chk();if(r){win=r.w;line=r.l;if(win<2)sc[win]++}else turn=1-turn;return true}
+function sync(){net.send({t:'st',B,turn,win,line,sc,starter});render()}
+function render(){if(win==my&&!cr){cr=true;credit('tttnet')}const nm=[net.host?net.me:net.other,net.host?net.other:net.me];
+let s=win==-1?(turn==my?'🟢 Din tur':'⏳ '+net.other+' tänker...'):win==2?'🤝 Oavgjort':win==my?'🏆 Du vann!':'😢 '+net.other+' vann';
+let g='<p><b style="color:'+col[0]+'">'+nm[0]+' (X)</b> mot <b style="color:'+col[1]+'">'+nm[1]+' (O)</b></p><p>Ställning: '+sc[0]+' – '+sc[1]+' · Oavgjort '+sc[2]+'</p><p style="font-size:1.3em">'+s+'</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto">';
+for(let i=0;i<9;i++){const w=line&&line.includes(i);g+='<button data-i='+i+' style="aspect-ratio:1;font-size:2.6em;padding:0;color:'+(B[i]=='X'?col[0]:col[1])+';'+(w?'border-color:#ffd23f;':'')+'">'+B[i]+'</button>'}
+g+='</div>';if(win!=-1)g+=net.host?'<button id=again style="margin-top:14px">Spela igen</button>':'<p style="color:#aaa">Väntar på att värden startar en ny omgång</p>';box.innerHTML=g;
+box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(net.host){if(apply(i,0))sync()}else if(turn==my&&!B[i]&&win==-1)net.send({t:'mv',i})});
+if($('again'))$('again').onclick=()=>{B=Array(9).fill('');win=-1;line=null;starter=1-starter;turn=starter;cr=false;sync()}}
+net.on(d=>{if(d.t=='mv'&&net.host){if(apply(d.i,1))sync()}else if(d.t=='st'&&!net.host){B=d.B;turn=d.turn;win=d.win;line=d.line;sc=d.sc;if(win==-1)cr=false;render()}else if(d.t=='hi'){net.host?sync():render()}});
+net.closed=()=>{box.innerHTML='<p>'+net.other+' lämnade spelet.</p>'};render()})},
+c4net(){$('title').textContent='Fyra i rad online';lobby2('c4-',(net,box)=>{
+const R=6,C=7;let B=Array(42).fill(-1),turn=0,win=-1,cells=null,starter=0,sc=[0,0,0],cr=false;const my=net.host?0:1,col=['#ff4d6d','#ffd23f'];
+function chk(r,c,p){for(const d of [[0,1],[1,0],[1,1],[1,-1]]){let l=[[r,c]];for(const s of [1,-1]){let y=r+d[0]*s,x=c+d[1]*s;while(y>=0&&y<R&&x>=0&&x<C&&B[y*C+x]==p){l.push([y,x]);y+=d[0]*s;x+=d[1]*s}}if(l.length>=4)return l.map(a=>a[0]*C+a[1])}return null}
+function drop(c,p){if(win!=-1||p!=turn||c<0||c>=C)return false;for(let r=R-1;r>=0;r--)if(B[r*C+c]<0){B[r*C+c]=p;const l=chk(r,c,p);if(l){win=p;cells=l;sc[p]++}else if(B.every(x=>x>=0)){win=2;sc[2]++}else turn=1-turn;return true}return false}
+function sync(){net.send({t:'st',B,turn,win,cells,sc});render()}
+function render(){if(win==my&&!cr){cr=true;credit('c4net')}const nm=[net.host?net.me:net.other,net.host?net.other:net.me];
+let s=win==-1?(turn==my?'🟢 Din tur':'⏳ '+net.other+' tänker...'):win==2?'🤝 Oavgjort':win==my?'🏆 Du vann!':'😢 '+net.other+' vann';
+let g='<p><b style="color:'+col[0]+'">● '+nm[0]+'</b> mot <b style="color:'+col[1]+'">● '+nm[1]+'</b></p><p>Ställning: '+sc[0]+' – '+sc[1]+' · Oavgjort '+sc[2]+'</p><p style="font-size:1.3em">'+s+'</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#1d4ed8;padding:8px;border-radius:14px;max-width:420px;margin:0 auto">';
+for(let r=0;r<R;r++)for(let c=0;c<C;c++){const v=B[r*C+c],w=cells&&cells.includes(r*C+c);g+='<div data-c='+c+' style="aspect-ratio:1;border-radius:50%;background:'+(v<0?'#0b1020':col[v])+';'+(w?'box-shadow:0 0 0 3px #fff;':'')+'cursor:pointer"></div>'}
+g+='</div>';if(win!=-1)g+=net.host?'<button id=again style="margin-top:14px">Spela igen</button>':'<p style="color:#aaa">Väntar på att värden startar en ny omgång</p>';box.innerHTML=g;
+box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(net.host){if(drop(c,0))sync()}else if(turn==my&&win==-1)net.send({t:'mv',c})});
+if($('again'))$('again').onclick=()=>{B=Array(42).fill(-1);win=-1;cells=null;starter=1-starter;turn=starter;cr=false;sync()}}
+net.on(d=>{if(d.t=='mv'&&net.host){if(drop(d.c,1))sync()}else if(d.t=='st'&&!net.host){B=d.B;turn=d.turn;win=d.win;cells=d.cells;sc=d.sc;if(win==-1)cr=false;render()}else if(d.t=='hi'){net.host?sync():render()}});
+net.closed=()=>{box.innerHTML='<p>'+net.other+' lämnade spelet.</p>'};render()})},
 stick(){$('title').textContent='Stickman Boss 3D';
 if(!window.THREE){$('stage').innerHTML='<p>3D-biblioteket kunde inte laddas. Kontrollera internetanslutningen och ladda om sidan.</p>';return}
 const SW=[{n:'Trasvärd',d:8,p:0,c:0x9c6b3a,r:1},{n:'Järnsvärd',d:12,p:100,c:0xbfc5cc,r:1.05},{n:'Stålsvärd',d:17,p:300,c:0xe0e6ee,r:1.1},{n:'Guldsvärd',d:24,p:700,c:0xffd23f,r:1.15},{n:'Eldsvärd',d:32,p:1500,c:0xff5a1f,r:1.2},{n:'Issvärd',d:42,p:3000,c:0x7fe7ff,r:1.25},{n:'Drakvärd',d:55,p:6000,c:0xb000ff,r:1.3},{n:'Legendsvärd',d:75,p:12000,c:0x00ffa8,r:1.4}];
@@ -156,8 +214,8 @@ SW[0].n='Träsvärd';SW[6].n='Draksvärd';
 const BN=['Skuggvakten','Järnjätten','Giftdrottningen','Stormkungen','Lavatiteln','Frostdraken','Nattriddaren','Blodsmeden','Rymdgolemen','Den eviga kungen'],BC=[0x6a4c93,0x778da9,0x2a9d8f,0x4361ee,0xe85d04,0x48cae4,0x240046,0x9d0208,0x5e548e,0xffd60a];
 let lv=Math.min(100,+localStorage.sbLv||1),coins=+localStorage.sbC||0,own=JSON.parse(localStorage.sbOwn||'[0]'),eq=+localStorage.sbEq||0,sel=lv,note='';
 const sv=()=>{localStorage.sbLv=lv;localStorage.sbC=coins;localStorage.sbOwn=JSON.stringify(own);localStorage.sbEq=eq};
-$('stage').innerHTML='<div id=menu></div><div id=fg style="display:none"><div style="display:flex;gap:10px;margin-bottom:6px"><div style="flex:1;text-align:left"><div id=hn>Du</div><div style="background:#333;height:12px;border-radius:6px"><div id=hp style="height:12px;border-radius:6px;background:#80ed99;width:100%"></div></div></div><div style="flex:1;text-align:right"><div id=en>Fiende</div><div style="background:#333;height:12px;border-radius:6px"><div id=eh style="height:12px;border-radius:6px;background:#ff4d6d;width:100%"></div></div></div></div><canvas id=cv width=640 height=380 style="max-width:100%;touch-action:none;border-radius:12px"></canvas><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button id=ba>⚔️ Slå</button><button id=bj>⤒ Hoppa</button></div><p style="color:#aaa">Dator: WASD eller piltangenter, mellanslag/J slår, K hoppar. Mobil: dra med fingret på planen.</p></div>';
-const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setSize(640,380,false);R.setClearColor(0x0b1020);window.CLEAN=()=>{R.dispose();if(R.forceContextLoss)R.forceContextLoss()};
+$('stage').innerHTML='<div id=menu></div><div id=fg style="display:none"><div class=ovl style="display:flex;gap:10px;margin-bottom:6px"><div style="flex:1;text-align:left"><div id=hn>Du</div><div style="background:#333;height:12px;border-radius:6px"><div id=hp style="height:12px;border-radius:6px;background:#80ed99;width:100%"></div></div></div><div style="flex:1;text-align:right"><div id=en>Fiende</div><div style="background:#333;height:12px;border-radius:6px"><div id=eh style="height:12px;border-radius:6px;background:#ff4d6d;width:100%"></div></div></div></div><canvas id=cv class=c3 width=640 height=380 style="width:100%;max-width:960px;touch-action:none;border-radius:12px"></canvas><div class=ovb id=sbtn style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button id=ba>⚔️ Slå</button><button id=bj>⤒ Hoppa</button></div><p class=hint id=hint style="color:#aaa">Dator: WASD eller piltangenter, mellanslag/J slår, K hoppar.</p></div>';
+const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(1);R.setClearColor(0x0b1020);window.CLEAN=()=>{R.dispose();if(R.forceContextLoss)R.forceContextLoss()};
 let tt=0,parts=[],flames=[];R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x120a24);sc.fog=new THREE.Fog(0x120a24,20,55);const cam=new THREE.PerspectiveCamera(55,640/380,.1,90);
 sc.add(new THREE.HemisphereLight(0xbcd0ff,0x3a2a1a,.6));const dl=new THREE.DirectionalLight(0xfff1d6,.85);dl.position.set(5,12,6);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);const sh=dl.shadow.camera;sh.left=-12;sh.right=12;sh.top=12;sh.bottom=-12;sh.near=1;sh.far=32;sc.add(dl);
@@ -195,13 +253,15 @@ function spark(x,y,z,col,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THRE
 function anim(dt){tt+=dt;flames.forEach((f,i)=>{f.m.scale.set(1,1+Math.sin(tt*9+i)*.25,1);if(f.l)f.l.intensity=.85+Math.sin(tt*11+i*2)*.25});
 [P,E].forEach(c=>{if(c&&c.h.cape)c.h.cape.rotation.x=.12+Math.sin(tt*3)*.06+(c.mv||0)*.35});
 for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.vy-=12*dt;p.m.position.x+=p.vx*dt;p.m.position.y=Math.max(0,p.m.position.y+p.vy*dt);p.m.position.z+=p.vz*dt;if(p.t<=0){sc.remove(p.m);parts.splice(i,1)}}}
+const RW=sessionStorage.plat=='m'?640:1024,RH=Math.round(RW*380/640);function RS(){let rw=RW,rh=RH;if($('app').classList.contains('fsx')){rw=Math.min(1400,innerWidth);rh=Math.max(200,Math.round(rw*innerHeight/innerWidth))}R.setSize(rw,rh,false);cam.aspect=rw/rh;cam.updateProjectionMatrix()}window.RESIZE=RS;RS();
 let P=null,E=null;
+if(TOUCH()){$('sbtn').style.display='none';$('hint').textContent='Dra med fingret för att gå. Du slår automatiskt när du är nära fienden. Tryck snabbt på planen för att hoppa.'}
 let keys={},T={a:0,j:0},tdx=0,tdy=0,ox=null,oy=null,lvl=1,over=null,boss=false;
 const hold=(id,k)=>{const e=$(id);e.style.touchAction='none';e.addEventListener('pointerdown',ev=>{ev.preventDefault();T[k]=1});['pointerup','pointerleave','pointercancel'].forEach(n=>e.addEventListener(n,()=>T[k]=0))};hold('ba','a');hold('bj','j');
 keyh=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k.startsWith('arrow')||k==' ')e.preventDefault()};document.addEventListener('keydown',keyh,true);document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();ox=e.clientX;oy=e.clientY;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(ox==null)return;tdx=Math.max(-1,Math.min(1,(e.clientX-ox)/35));tdy=Math.max(-1,Math.min(1,(e.clientY-oy)/35))});
-const up=()=>{ox=null;tdx=tdy=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let t0=0;cv.addEventListener('pointerdown',e=>{e.preventDefault();ox=e.clientX;oy=e.clientY;t0=Date.now();cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(ox==null)return;tdx=Math.max(-1,Math.min(1,(e.clientX-ox)/45));tdy=Math.max(-1,Math.min(1,(e.clientY-oy)/45))});
+const up=()=>{if(ox!=null&&TOUCH()&&Date.now()-t0<250&&Math.hypot(tdx,tdy)<.3){T.j=1;setTimeout(()=>T.j=0,120)}ox=null;tdx=tdy=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function menu(){const reached=lv-1+(localStorage.sbWon100?1:0);
 let s='<p><b>Nivå '+lv+' av 100</b> · 🪙 '+coins+' mynt</p>'+(note?'<p style="color:#ffd23f">'+note+'</p>':'')+'<p>Välj nivå: <select id=ls style="font-size:1em;padding:6px">'+Array.from({length:lv},(_,i)=>{const n=i+1;return '<option value='+n+(n==sel?' selected':'')+'>'+n+(n%10==0?' 👑 '+BN[n/10-1]:'')+'</option>'}).join('')+'</select></p><button id=fgo>⚔️ Kämpa</button><p style="color:#aaa">Bossar väntar på nivå 10, 20, 30 ... 100.</p><h3>Svärdsbutiken</h3>';
 s+=SW.map((w,i)=>'<div class=how style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:6px 0"><span><b>'+w.n+'</b><br>Skada '+w.d+'</span>'+(own.includes(i)?(eq==i?'<span>✅ Utrustad</span>':'<button data-e='+i+' style="width:auto">Utrusta</button>'):'<button data-b='+i+' style="width:auto">Köp 🪙'+w.p+'</button>')+'</div>').join('');
@@ -228,7 +288,7 @@ sv();$('fg').style.display='none';menu()}
 function tick(){const dt=.016;anim(dt);
 if(over){over.t+=dt;const f=over.win?E:P;f.h.g.rotation.x=-Math.min(1.4,over.t*2.5);render();if(over.t>1.3)finish(over.win);return}
 const dx=E.x-P.x,dz=E.z-P.z,dist=Math.hypot(dx,dz)||.01,fx=dx/dist,fz=dz/dist,rx=-fz,rz=fx;
-const k=keys,A=k[' ']||k['j']||T.a,J=k['k']||T.j;
+const k=keys,A=k[' ']||k['j']||T.a||(TOUCH()&&dist<.9+1.1*P.sw.r+.2+.4*E.s),J=k['k']||T.j;
 let fw=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0)-tdy,sd=(k['d']||k['arrowright']?1:0)-(k['a']||k['arrowleft']?1:0)+tdx;const m=Math.hypot(fw,sd);if(m>1){fw/=m;sd/=m}
 P.x+=(fx*fw+rx*sd)*4.4*dt;P.z+=(fz*fw+rz*sd)*4.4*dt;
 const minD=.55+.5*E.s;let d2=Math.hypot(E.x-P.x,E.z-P.z);if(d2<minD){P.x=E.x-(E.x-P.x)/d2*minD;P.z=E.z-(E.z-P.z)/d2*minD}
@@ -261,10 +321,11 @@ if(!window.THREE){$('stage').innerHTML='<p>3D-biblioteket kunde inte laddas. Kon
 const W=640,H=380,GH=130,PR=16,BR=9,GOAL=5,COL=['#4cc9f0','#ff4d6d'],HC=[0x2a7fff,0xe63946];
 let sprint=false,peer=null,conns=[],isHost=false,solo=false,myId='',st=null,keys={},kick=false,tdx=0,tdy=0,ox=null,oy=null,code='';
 const S={mw:[0,0],last:'',pl:[],b:{x:W/2,y:H/2,vx:0,vy:0},s:[0,0],run:false,pause:0,win:-1,msg:''};
-$('stage').innerHTML='<div id=lob><button id=solo>🤖 Spela själv mot datorn</button><p style="color:#aaa">eller spela med kompisar online</p><button id=mk class=sec>Skapa rum</button><p style="color:#aaa">eller skriv in en rumskod</p><input id=rc placeholder="Rumskod" maxlength=4 style="text-transform:uppercase;text-align:center"><button id=jn class=sec>Gå med</button><p id=ln style="color:#ffd23f"></p></div><div id=gm style="display:none"><p id=info></p><div id=sb style="font:bold 22px sans-serif;margin:4px"></div><div id=ms style="min-height:26px;color:#ffd23f;font-weight:bold"></div><div style="position:relative;max-width:640px;margin:0 auto"><canvas id=fc width=640 height=380 style="width:100%;touch-action:none;border-radius:12px"></canvas><canvas id=rd width=160 height=96 style="position:absolute;right:6px;top:6px;width:24%;border-radius:6px;pointer-events:none"></canvas></div><div style="display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:8px;margin-top:8px"><button id=kb style="touch-action:none">⚽ Skjut (mellanslag)</button><button id=sb2 style="touch-action:none">🏃 Spring (Shift)</button><button id=cb class=sec>📷 Kamera</button></div><button id=sm class=sec>Starta match</button><div id=tbl style="margin-top:10px"></div></div>';
-const cv=$('fc'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(W,H,false);R.setClearColor(0x07101f);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+$('stage').innerHTML='<div id=lob><button id=solo>🤖 Spela själv mot datorn</button><p style="color:#aaa">eller spela med kompisar online</p><button id=mk class=sec>Skapa rum</button><p style="color:#aaa">eller skriv in en rumskod</p><input id=rc placeholder="Rumskod" maxlength=4 style="text-transform:uppercase;text-align:center"><button id=jn class=sec>Gå med</button><p id=ln style="color:#ffd23f"></p></div><div id=gm style="display:none"><p id=info></p><div class=ovl><div id=sb style="font:bold 22px sans-serif;margin:4px"></div><div id=ms style="min-height:26px;color:#ffd23f;font-weight:bold"></div></div><div class=cw style="position:relative;max-width:960px;margin:0 auto"><canvas id=fc width=640 height=380 style="width:100%;touch-action:none;border-radius:12px"></canvas><canvas id=rd width=160 height=96 style="position:absolute;right:6px;top:6px;width:24%;border-radius:6px;pointer-events:none"></canvas></div><div class=ovb id=fbtn style="display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:8px;margin-top:8px"><button id=kb style="touch-action:none">⚽ Skjut (mellanslag)</button><button id=sb2 style="touch-action:none">🏃 Spring (Shift)</button><button id=cb class=sec>📷 Kamera</button></div><button id=sm class=sec>Starta match</button><div id=tbl style="margin-top:10px"></div></div>';
+const cv=$('fc'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(1);R.setClearColor(0x07101f);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 window.CLEAN=()=>{R.dispose();if(R.forceContextLoss)R.forceContextLoss()};
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x07101f);sc.fog=new THREE.Fog(0x07101f,24,70);const cam=new THREE.PerspectiveCamera(60,W/H,.1,140),lk=new THREE.Vector3(2,.4,0);cam.position.set(-6,3,0);cam.lookAt(lk);
+const RW=sessionStorage.plat=='m'?640:1024,RH=Math.round(RW*380/640);function RS(){let rw=RW,rh=RH;if($('app').classList.contains('fsx')){rw=Math.min(1400,innerWidth);rh=Math.max(200,Math.round(rw*innerHeight/innerWidth))}R.setSize(rw,rh,false);cam.aspect=rw/rh;cam.updateProjectionMatrix()}window.RESIZE=RS;RS();
 sc.add(new THREE.HemisphereLight(0xcfe0ff,0x1d4a2a,.6));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(-4,14,6);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const dc=dl.shadow.camera;dc.left=-13;dc.right=13;dc.top=9;dc.bottom=-9;dc.near=1;dc.far=40;sc.add(dl);
 const mkC=(w,hh)=>{const c=document.createElement('canvas');c.width=w;c.height=hh;return c};
 const pc=mkC(2048,1216),pq=pc.getContext('2d');
@@ -359,10 +420,11 @@ const ing=Math.abs(B.y-H/2)<GH/2-BR/2;
 if(B.x<BR&&!ing){B.x=BR;B.vx=Math.abs(B.vx)*0.8}if(B.x>W-BR&&!ing){B.x=W-BR;B.vx=-Math.abs(B.vx)*0.8}
 if(B.x<-BR)goal(1);else if(B.x>W+BR)goal(0)}}
 S.t=(S.t||0)+1;if(S.t%2==0){const m={t:'s',p:S.pl.map(p=>[p.id,Math.round(p.x),Math.round(p.y),p.team,p.name,p.g,p.gk?1:0]),mw:S.mw,b:[Math.round(S.b.x),Math.round(S.b.y)],s:S.s,r:S.run,m:S.msg,w:S.win};conns.forEach(c=>{if(c.open)c.send(m)});st=m}draw()}
-function mvec(){const sg=mySgn(),sx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+tdx,fw=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-tdy;return[fw*sg,sx*sg]}
+function mvec(){const sg=mySgn(),r=Math.hypot(tdx,tdy),f=r>.08?Math.min(1,r)/r:0,sx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+tdx*f,fw=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-tdy*f;return[fw*sg,sx*sg]}
 function ix(){return mvec()[0]}function iy(){return mvec()[1]}
-function sk(){return !!(keys['shift']||sprint)}
-function kk(){return !!(keys[' ']||kick)}
+function sk(){return !!(keys['shift']||sprint||Math.hypot(tdx,tdy)>1.4)}
+function nearBall(){const m=st&&st.p.find(p=>p[0]==myId);return !!(m&&Math.hypot(m[1]-st.b[0],m[2]-st.b[1])<PR+BR+12)}
+function kk(){return !!(keys[' ']||kick||(TOUCH()&&sk()&&nearBall()))}
 let rec=false,sig='';
 function endCheck(d){if(d.w<0){rec=false;return}if(rec)return;rec=true;const m=d.p.find(p=>p[0]==myId);if(!m)return;const won=m[3]==d.w;
 localStorage.fbW=(+localStorage.fbW||0)+(won?1:0);localStorage.fbL=(+localStorage.fbL||0)+(won?0:1);localStorage.fbG=(+localStorage.fbG||0)+(m[5]||0);best('fb',+localStorage.fbW)}
@@ -373,9 +435,9 @@ function draw(){if(st){endCheck(st);tbl(st)}render()}
 keyh=e=>{const k=e.key.toLowerCase();if(e.target.tagName=='INPUT')return;keys[k]=true;if(k.startsWith('arrow')||k==' ')e.preventDefault()};document.addEventListener('keydown',keyh,true);
 document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();ox=e.clientX;oy=e.clientY;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(ox==null)return;tdx=Math.max(-1,Math.min(1,(e.clientX-ox)/35));tdy=Math.max(-1,Math.min(1,(e.clientY-oy)/35))});
+cv.addEventListener('pointermove',e=>{if(ox==null)return;tdx=(e.clientX-ox)/60;tdy=(e.clientY-oy)/60});
 const up=()=>{ox=null;tdx=tdy=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-$('sb2').addEventListener('pointerdown',e=>{e.preventDefault();sprint=true});['pointerup','pointerleave','pointercancel'].forEach(n=>$('sb2').addEventListener(n,()=>sprint=false));$('cb').onclick=()=>{camMode=1-camMode};$('kb').addEventListener('pointerdown',e=>{e.preventDefault();kick=true});$('kb').addEventListener('pointerup',()=>kick=false);$('kb').addEventListener('pointerleave',()=>kick=false);
+if(TOUCH())$('fbtn').style.display='none';$('sb2').addEventListener('pointerdown',e=>{e.preventDefault();sprint=true});['pointerup','pointerleave','pointercancel'].forEach(n=>$('sb2').addEventListener(n,()=>sprint=false));$('cb').onclick=()=>{camMode=1-camMode};$('kb').addEventListener('pointerdown',e=>{e.preventDefault();kick=true});$('kb').addEventListener('pointerup',()=>kick=false);$('kb').addEventListener('pointerleave',()=>kick=false);
 function show(t){$('lob').style.display='none';$('gm').style.display='block';$('info').textContent=t;$('sm').style.display=isHost&&!solo?'block':'none'}
 function need(){if(!window.Peer){$('ln').textContent='Nätverksbiblioteket kunde inte laddas. Spela själv istället eller försök igen.';return false}return true}
 function mkHost(){code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');peer=new Peer('fb-'+code);window.NET=peer;
@@ -419,7 +481,7 @@ x.fillStyle='#ffd23f';bl.forEach(b=>x.fillRect(b.x-2,b.y-10,4,12));
 en.forEach(e=>{x.fillStyle='#ff4d6d';x.beginPath();x.moveTo(e.x,e.y+16);x.lineTo(e.x+16,e.y);x.lineTo(e.x,e.y-16);x.lineTo(e.x-16,e.y);x.closePath();x.fill();x.fillStyle='#000';x.fillRect(e.x-7,e.y-3,4,5);x.fillRect(e.x+3,e.y-3,4,5)});
 x.fillStyle='#4cc9f0';x.beginPath();x.moveTo(px,490);x.lineTo(px+18,518);x.lineTo(px,510);x.lineTo(px-18,518);x.closePath();x.fill();x.fillStyle='#fff';x.fillRect(px-2,498,4,6)}
 function end(){run=false;timers.forEach(t=>clearInterval(t));timers=[];best('shoot',sc);$('bs').textContent=localStorage.shoot;$('go').style.display='block';$('go').textContent='Spela igen ('+sc+' p)'}
-function tick(){fr++;if(fr%Math.max(22,60-Math.floor(sc/4)*3)==0)en.push({x:R(20,460),y:-20,v:R(1,2)+sc/40});
+function tick(){fr++;if(TOUCH())fire();if(fr%Math.max(22,60-Math.floor(sc/4)*3)==0)en.push({x:R(20,460),y:-20,v:R(1,2)+sc/40});
 bl.forEach(b=>b.y-=9);bl=bl.filter(b=>b.y>-10);en.forEach(e=>e.y+=e.v);
 for(const e of en){for(const b of bl){if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){e.dead=true;b.y=-99;sc++;break}}}
 en=en.filter(e=>{if(e.dead)return false;if(e.y>530){lives--;return false}if(e.y>480&&Math.abs(e.x-px)<26){lives--;return false}return true});
@@ -615,5 +677,5 @@ $('pad').appendChild(dpad(move));arrows(move);swipe($('b2'),move);$('nw').onclic
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(logged){sessionStorage.removeItem('ok');needOut=true}}else if(needOut){location.reload()}});
 window.addEventListener('pagehide',()=>{saveName();sessionStorage.removeItem('ok')});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveName()});showHello();
 if(sessionStorage.ok)home();
-gInit();
+
 </script></body></html>
