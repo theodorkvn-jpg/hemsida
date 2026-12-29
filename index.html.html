@@ -282,7 +282,7 @@ const ctx=()=>({me:myId,pl,host,colr,board,act:a=>{if(host){if(def.act(S,'host',
 const myName=esc(raw),nf=x=>Math.round(x).toLocaleString('sv-SE');let chatInit=false,selKey='';
 function addChat(n,m,sys){const l=document.getElementById('cl');if(!l)return;const d=document.createElement('div');d.innerHTML=sys?'<i style="color:#ffd23f">'+m+'</i>':'<b>'+n+':</b> '+m;l.appendChild(d);l.scrollTop=l.scrollHeight}
 function say(n,m,sys){addChat(n,m,sys);bcast({t:'chat',n,m,sys})}
-function gotGift(amt,from){amt=Math.floor(+amt);if(!(amt>0))return;localStorage.sbC=(+localStorage.sbC||0)+amt;addChat('','🎁 '+from+' gav dig '+nf(amt)+' mynt!',1)}
+function gotGift(amt,from){amt=Math.floor(+amt);if(!(amt>0))return;localStorage.sbC=(+localStorage.sbC||0)+amt;if(window.syncCoins)window.syncCoins();addChat('','🎁 '+from+' gav dig '+nf(amt)+' mynt!',1)}
 function hostGift(fromId,toId,amt){amt=Math.floor(+amt);if(!(amt>0)||amt>1e12||fromId==toId)return;const f=pl.find(p=>p.id==fromId),t=pl.find(p=>p.id==toId);if(!f||!t)return;
 if(toId=='host')gotGift(amt,f.name);else if(conns[toId]&&conns[toId].open)conns[toId].send({t:'gift',amt,from:f.name});else return;say('','🪙 '+f.name+' gav '+t.name+' '+nf(amt)+' mynt!',1)}
 function chatShow(){if(!def.chat)return;const c=document.getElementById('chat');if(!c)return;
@@ -547,7 +547,7 @@ const TL=[101,150,200,260,320,390,460,540,620,720,830,950],WN=['Titansvärd','Pl
 TL.forEach((L,j)=>{SW.push({n:WN[j],d:sig3(MU(L)*(25+8*L)/20),p:sig3(RWB(L)*(5+j*.8)),c:WC[j],r:Math.min(1.75,1.45+j*.03)});ARM.push({n:AN[j],d:AD[j],h:sig3(Math.max(2,12*(4+.3*L)*MU(L)*(1-AD[j]/100)/(100+4*L))),p:sig3(RWB(L)*(6+j*.9)),c:AC[j]})});
 const RN=['','II','III','IV','V','VI','VII','VIII','IX','X'],bnm=n=>BN[(n/10-1)%10]+(Math.floor((n/10-1)/10)?' '+RN[Math.floor((n/10-1)/10)]:'');
 let lv=Math.min(1000,+localStorage.sbLv||1),coins=+localStorage.sbC||0,own=JSON.parse(localStorage.sbOwn||'[0]'),eq=+localStorage.sbEq||0,ownA=JSON.parse(localStorage.sbOwnA||'[0]'),eqA=+localStorage.sbEqA||0,sel=lv,note='',shopTab='s';
-const sv=()=>{localStorage.sbLv=lv;localStorage.sbC=coins;localStorage.sbOwn=JSON.stringify(own);localStorage.sbEq=eq;localStorage.sbOwnA=JSON.stringify(ownA);localStorage.sbEqA=eqA};
+window.syncCoins=()=>{coins=+localStorage.sbC||0};const sv=()=>{localStorage.sbLv=lv;localStorage.sbC=coins;localStorage.sbOwn=JSON.stringify(own);localStorage.sbEq=eq;localStorage.sbOwnA=JSON.stringify(ownA);localStorage.sbEqA=eqA};
 $('stage').innerHTML='<div id=menu></div><div id=fg style="display:none"><div class=ovl style="display:flex;gap:10px;margin-bottom:6px"><div style="flex:1;text-align:left"><div id=hn>Du</div><div style="background:#333;height:12px;border-radius:6px"><div id=hp style="height:12px;border-radius:6px;background:#80ed99;width:100%"></div></div></div><div style="flex:1;text-align:right"><div id=en>Fiende</div><div style="background:#333;height:12px;border-radius:6px"><div id=eh style="height:12px;border-radius:6px;background:#ff4d6d;width:100%"></div></div></div></div><canvas id=cv class=c3 width=640 height=380 style="width:100%;max-width:960px;touch-action:none;border-radius:12px"></canvas><div class=ovb id=sbtn style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button id=ba>⚔️ Slå</button><button id=bj>⤒ Hoppa</button></div><p class=hint id=hint style="color:#aaa">Dator: WASD eller piltangenter, mellanslag/J slår, K hoppar.</p></div>';
 const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(1);R.setClearColor(0x0b1020);const LOW=TOUCH();window.CLEAN=()=>{R.dispose();if(R.forceContextLoss)R.forceContextLoss()};
 let tt=0,parts=[],flames=[];R.shadowMap.enabled=!LOW;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1090,7 +1090,8 @@ const pr=new Peer(gslug(nm));GP=pr;pr._nm=nm;gpState='wait';
 pr.on('open',()=>{gpState='ok';gpTry=0;refreshBox()});
 pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
 pr.on('error',er=>{if(er.type=='unavailable-id'||er.type=='network'||er.type=='server-error'||er.type=='socket-error'){gpState=er.type=='unavailable-id'?'busy':'wait';try{pr.destroy()}catch(e){}if(GP==pr)GP=null;if(gpTry++<12)setTimeout(startGift,6000);refreshBox()}});
-pr.on('connection',c=>{c.on('data',d=>{if(d&&d.t=='gift'){const a=Math.floor(+d.amt);if(a>0&&a<=1e15){localStorage.sbC=(+localStorage.sbC||0)+a;try{c.send({t:'ok'})}catch(e){}toast('🎁 '+String(d.from||'Någon').slice(0,12).replace(/[<>&]/g,'')+' gav dig '+nfm(a)+' mynt!');refreshBox()}}})})}
+pr.on('close',()=>{if(GP==pr)GP=null;gpState='';setTimeout(startGift,3000)});
+pr.on('connection',c=>{c.on('data',d=>{if(d&&d.t=='gift'){const a=Math.floor(+d.amt),gid=String(d.id||'');if(gid&&window._gids&&window._gids.includes(gid)){try{c.send({t:'ok'})}catch(e){}return}window._gids=(window._gids||[]).concat(gid).slice(-30);if(a>0&&a<=1e15){localStorage.sbC=(+localStorage.sbC||0)+a;if(window.syncCoins)window.syncCoins();try{c.send({t:'ok'})}catch(e){}toast('🎁 '+String(d.from||'Någon').slice(0,12).replace(/[<>&]/g,'')+' gav dig '+nfm(a)+' mynt!');refreshBox()}}})})}
 function refreshBox(){const b=$('cbal');if(b)b.textContent=nfm(+localStorage.sbC||0);const s=$('crecv');if(s)s.textContent=gpState=='ok'?'✅ Du kan ta emot mynt som "'+acctName()+'".':gpState=='busy'?'⚠️ Någon är redan inloggad med det namnet på en annan enhet, så du kan inte ta emot mynt just nu.':'⏳ Kopplar upp...'}
 const h53=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)},pwh=p=>h53('ruddy|'+p),ACC=()=>{try{return JSON.parse(localStorage.rgAcc||'{}')}catch(e){return{}}},acctName=()=>{const a=ACC()[localStorage.rgCur];return a?a.n:''};
 function checkFree(n,cb){if(!window.Peer){cb(true);return}let done=false;const pr=new Peer(),fin=v=>{if(done)return;done=true;clearTimeout(tm);setTimeout(()=>{try{pr.destroy()}catch(e){}},300);cb(v)},tm=setTimeout(()=>fin(true),7000);
@@ -1119,10 +1120,13 @@ o.innerHTML='<div id=cin style="background:#0a1a3a;border:2px solid #ffd23f;bord
 function sendGift(){const to=$('gnm').value.trim(),amt=Math.floor(+$('gam').value),have=+localStorage.sbC||0,st=$('gst'),me=acctName();
 if(!me){st.textContent='Logga in först.';return}if(!to||!(amt>0)){st.textContent='Skriv kompisens namn och hur många mynt.';return}
 if(to.toLowerCase()==me.toLowerCase()){st.textContent='Du kan inte ge mynt till dig själv.';return}if(amt>1e15){st.textContent='Det är för många mynt, max 1 000 000 000 000 000.';return}if(amt>have){st.textContent='Du har bara '+nfm(have)+' mynt, så du kan inte ge '+nfm(amt)+'.';return}if(!window.Peer){st.textContent='Nätverksbiblioteket kunde inte laddas.';return}
-st.textContent='Skickar...';const pr=new Peer();let done=false;const fin=m=>{if(done)return;done=true;clearTimeout(tm);st.textContent=m;setTimeout(()=>{try{pr.destroy()}catch(e){}},500)};
-const nf0='Hittade inte '+to+'. Kompisen måste ha spelet öppet och samma namn som du skrev.',tm=setTimeout(()=>fin(nf0),12000);
-pr.on('error',er=>fin(er.type=='peer-unavailable'?nf0:'Nätverksfel: '+er.type));
-pr.on('open',()=>{const c=pr.connect(gslug(to));c.on('open',()=>c.send({t:'gift',from:me,amt}));c.on('data',d=>{if(d&&d.t=='ok'){localStorage.sbC=Math.max(0,(+localStorage.sbC||0)-amt);fin('✅ Du gav '+to+' '+nfm(amt)+' mynt!');refreshBox()}})})}
+st.textContent='Skickar...';const gid=Date.now()+'-'+Math.random().toString(36).slice(2),pr=new Peer();let done=false,sent=false,tries=0;const fin=m=>{if(done)return;done=true;clearTimeout(tm);st.textContent=m;setTimeout(()=>{try{pr.destroy()}catch(e){}},500)};
+const nf0='Hittade inte '+to+'. Kompisen måste ha spelet öppet, vara inloggad i Shop och ha samma namn som du skrev.',tm=setTimeout(()=>fin(sent?'Ingen bekräftelse kom. Fråga kompisen om mynten kom fram innan du försöker igen.':nf0),20000);
+const go=()=>{tries++;const c=pr.connect(gslug(to));c.on('open',()=>{sent=true;c.send({t:'gift',from:me,amt,id:gid})});c.on('data',d=>{if(d&&d.t=='ok'){localStorage.sbC=Math.max(0,(+localStorage.sbC||0)-amt);if(window.syncCoins)window.syncCoins();fin('✅ Du gav '+to+' '+nfm(amt)+' mynt!');refreshBox()}})};
+pr.on('error',er=>{if(er.type=='peer-unavailable'&&tries<4){st.textContent='Försöker nå '+to+'... ('+tries+'/3)';setTimeout(go,1500)}else fin(er.type=='peer-unavailable'?nf0:'Nätverksfel: '+er.type)});
+pr.on('open',go)}
+function gpCheck(){if(!acctName())return;if(!GP||GP.destroyed){GP=null;startGift()}else if(GP.disconnected){try{GP.reconnect()}catch(e){}}}
+setInterval(gpCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gpCheck()});window.addEventListener('online',gpCheck);
 showHello();if(sessionStorage.ok){home();startGift()}
 
 </script></body></html>
