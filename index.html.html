@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,6 +54,11 @@ canvas{background:#000;border-radius:16px;width:100%;max-width:340px;touch-actio
 #app.fsx .ovl{position:fixed;top:6px;left:0;right:0;padding:0 64px 0 12px;z-index:5;pointer-events:none;text-shadow:0 0 6px #000}
 #app.fsx .ovb{position:fixed;bottom:8px;left:8px;right:8px;z-index:5}
 #app.fsx #rd{top:52px!important}
+#hub .menu{grid-template-columns:1fr;gap:10px}
+#hub .menu button{aspect-ratio:auto;flex-direction:row;justify-content:flex-start;gap:16px;padding:12px 18px;text-align:left;font-size:20px;border-radius:18px;min-height:72px;border-width:2px;background:linear-gradient(90deg,#222,#000 75%)}
+#hub .menu button span{font-size:38px;width:52px;text-align:center;flex:none}
+#hub .menu button::after{content:'›';margin-left:auto;font-size:32px;opacity:.55}
+@media(min-width:700px){#hub .menu{grid-template-columns:1fr 1fr}#hub{max-width:820px}}
 #app .mc{aspect-ratio:3/4;padding:0;margin:0;background:none;border:0;box-shadow:none;perspective:700px;position:relative;width:100%;font-size:inherit;border-radius:14px}
 #app .mc .in{position:absolute;left:0;top:0;right:0;bottom:0;transition:transform .5s;transform-style:preserve-3d}
 #app .mc.up .in{transform:rotateY(180deg)}
@@ -93,7 +100,7 @@ canvas{background:#000;border-radius:16px;width:100%;max-width:340px;touch-actio
 <button class="m4" onclick="play('svav')"><span>🛸</span>Raketen</button>
 <button class="m5" data-p="mi" onclick="play('blocks')"><span>🧱</span>Blockregn</button>
 <button class="m3" onclick="play('hs')"><span>🏆</span>Topplista</button></div>
-<button class="sec" onclick="chooser()">Byt enhet</button><button class="sec" onclick="logout()">Logga ut</button></div></div>
+<button class="sec" onclick="chooser()">Byt enhet</button><button class="sec" onclick="logout()">Logga ut</button><p style="color:#555;font-size:12px;margin:14px 0 0">Version 29 dec 11:35 · avlånga spelknappar</p></div></div>
 
 <div id="app" class="box"><div class="card0"><div class="top"><button class="sec" onclick="home()">← Meny</button><h2 id="title"></h2><button class="sec" id="fsb" onclick="fs()" style="width:auto">⛶ Helskärm</button></div><div id="stage"></div><button class="sec" id="fsx" onclick="fs()">✕</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -118,7 +125,7 @@ if(a.classList.contains('pfs')){a.classList.remove('pfs');syncFs();return}const 
 if(rq){try{const r=rq.call(a);if(r&&r.then)r.then(()=>{if(TOUCH()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{a.classList.add('pfs');syncFs()})}catch(e){a.classList.add('pfs');syncFs()}}else{a.classList.add('pfs');syncFs()}}
 function leaveFs(){const d=document;$('app').classList.remove('pfs');if((d.fullscreenElement||d.webkitFullscreenElement)&&(d.exitFullscreen||d.webkitExitFullscreen))(d.exitFullscreen||d.webkitExitFullscreen).call(d);syncFs()}
 function chooser(){leaveFs();document.body.classList.remove('wide');sessionStorage.removeItem('plat');logged=true;clr();$('gate').style.display='none';$('app').style.display='none';$('hub').style.display='none';$('plat').style.display='block';scrollTo(0,0)}
-function applyHub(){const t=sessionStorage.tab||'all',pl=sessionStorage.plat||'d';document.querySelectorAll('#hub .menu button').forEach(b=>{const okP=!b.dataset.p||b.dataset.p.includes(pl),okT=t=='all'||b.dataset.o;b.style.display=okP&&okT?'flex':'none'});$('tabA').className=t=='all'?'':'sec';$('tabO').className=t=='o'?'':'sec'}
+function applyHub(){const t=sessionStorage.tab||'all',pl=sessionStorage.plat||'d';document.querySelectorAll('#hub .menu button').forEach(b=>{const okP=!b.dataset.p||b.dataset.p.includes(pl),okT=t=='o'?!!b.dataset.o:!b.dataset.o;b.style.display=okP&&okT?'flex':'none'});$('tabA').className=t=='all'?'':'sec';$('tabO').className=t=='o'?'':'sec'}
 function hubTab(t){sessionStorage.tab=t;applyHub()}
 function pick(q){sessionStorage.plat=q;document.body.classList.toggle('wide',q!='m');home()}
 const TOUCH=()=>sessionStorage.plat=='m'||sessionStorage.plat=='i';
